@@ -1,0 +1,6 @@
+import {useCallback,useState} from 'react';
+import {Alert,ScrollView,Text,View} from 'react-native';
+import {useFocusEffect} from 'expo-router';
+import {getWorkouts,removeWorkout,Workout,duration} from '../../src/workouts';
+import {Panel,Label,Button,styles} from '../../src/ui';
+export default function Routes(){const [list,setList]=useState<Workout[]>([]);const reload=()=>getWorkouts().then(setList).catch(()=>{});useFocusEffect(useCallback(()=>{reload()},[]));return <ScrollView style={styles.page}><Text style={styles.title}>Mis rutas</Text><Label>Historial local de actividades. El mapa visual llegará en la siguiente versión.</Label>{list.length===0?<Panel><Text style={styles.text}>Todavía no has guardado entrenamientos.</Text></Panel>:list.map(w=><Panel key={w.id}><Text style={styles.text}>{w.sport} · {new Date(w.startedAt).toLocaleDateString('es-ES')}</Text><Text style={styles.text}>{(w.meters/1000).toFixed(2)} km · {duration(w.seconds)}</Text><Label>{w.points.length} puntos GPS registrados</Label><Button title="Eliminar" secondary onPress={()=>Alert.alert('Eliminar entrenamiento','Esta acción no se puede deshacer.',[{text:'Cancelar',style:'cancel'},{text:'Eliminar',style:'destructive',onPress:async()=>{await removeWorkout(w.id);reload()}}])}/></Panel>)}</ScrollView>}
